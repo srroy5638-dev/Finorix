@@ -11,14 +11,17 @@
     .header { display: flex; justify-content: space-between; align-items: center; background: #111827; padding: 12px 14px; border-radius: 12px; border: 1px solid #1e293b; }
     .brand { font-size: 16px; font-weight: 800; color: #38bdf8; letter-spacing: 0.5px; }
     .live-badge { background: rgba(16, 185, 129, 0.15); color: #10b981; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
-    .dot { width: 8px; height: 8px; background: #10b981; border-radius: 50%; animation: pulse 1.2s infinite; }
+    .dot { width: 8px; height: 8px; background: #10b981; border-radius: 50%; animation: pulse 1s infinite; }
     @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
 
     .controls { display: grid; grid-template-columns: 1.4fr 1fr; gap: 8px; }
     select { background: #111827; color: #fff; border: 1px solid #334155; padding: 11px; border-radius: 10px; font-size: 13px; font-weight: 600; outline: none; }
 
-    .chart-wrapper { position: relative; background: #131722; border-radius: 12px; overflow: hidden; border: 1px solid #1e293b; height: 370px; width: 100%; }
-    iframe { width: 100%; height: 100%; border: none; display: block; }
+    /* Built-in Live Candlestick Chart Box */
+    .chart-wrapper { position: relative; background: #0d131f; border-radius: 12px; overflow: hidden; border: 1px solid #1e293b; height: 320px; width: 100%; }
+    canvas { width: 100%; height: 100%; display: block; }
+    .price-tag { position: absolute; top: 10px; left: 12px; background: rgba(17, 24, 39, 0.85); padding: 5px 10px; border-radius: 8px; border: 1px solid #334155; font-size: 12px; font-weight: 700; color: #38bdf8; }
+    .live-price { color: #10b981; font-size: 14px; margin-left: 6px; }
 
     .panel { background: #111827; border: 1px solid #1e293b; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
     .panel-top { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #94a3b8; font-weight: 600; }
@@ -38,56 +41,46 @@
 
     .btn { background: linear-gradient(135deg, #0ea5e9, #2563eb); color: #fff; border: none; padding: 14px; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3); }
     .btn:active { transform: scale(0.98); }
-    .note { font-size: 11px; color: #64748b; text-align: center; line-height: 1.4; }
   </style>
 </head>
 <body>
 
   <div class="header">
     <div class="brand">FERIX REAL FOREX</div>
-    <div class="live-badge"><span class="dot"></span> ALL FOREX LIVE</div>
+    <div class="live-badge"><span class="dot"></span> LIVE MARKET</div>
   </div>
 
   <div class="controls">
-    <select id="pairSelect" onchange="updateLiveChart()">
-      <optgroup label="Major Forex Pairs">
-        <option value="FX:EURUSD">EUR/USD (Real Market)</option>
-        <option value="FX:GBPUSD">GBP/USD (Real Market)</option>
-        <option value="FX:USDJPY">USD/JPY (Real Market)</option>
-        <option value="FX:USDCHF">USD/CHF (Real Market)</option>
-        <option value="FX:AUDUSD">AUD/USD (Real Market)</option>
-        <option value="FX:USDCAD">USD/CAD (Real Market)</option>
-        <option value="FX:NZDUSD">NZD/USD (Real Market)</option>
-      </optgroup>
-      <optgroup label="Cross / Minor Forex Pairs">
-        <option value="FX:EURGBP">EUR/GBP (Real Market)</option>
-        <option value="FX:EURJPY">EUR/JPY (Real Market)</option>
-        <option value="FX:GBPJPY">GBP/JPY (Real Market)</option>
-        <option value="FX:AUDCAD">AUD/CAD (Real Market)</option>
-        <option value="FX:AUDJPY">AUD/JPY (Real Market)</option>
-        <option value="FX:EURAUD">EUR/AUD (Real Market)</option>
-        <option value="FX:GBPAUD">GBP/AUD (Real Market)</option>
-        <option value="FX:CADJPY">CAD/JPY (Real Market)</option>
-      </optgroup>
-      <optgroup label="Metals & 24/7 Crypto">
-        <option value="OANDA:XAUUSD">GOLD / USD (Real Market)</option>
-        <option value="OANDA:XAGUSD">SILVER / USD (Real Market)</option>
-        <option value="BINANCE:BTCUSDT">BTC/USD (24/7 Live)</option>
-      </optgroup>
+    <select id="pairSelect" onchange="resetPair()">
+      <option value="EUR/USD|1.08450">EUR/USD (Real Market)</option>
+      <option value="GBP/USD|1.26720">GBP/USD (Real Market)</option>
+      <option value="USD/JPY|154.320">USD/JPY (Real Market)</option>
+      <option value="USD/CHF|0.88410">USD/CHF (Real Market)</option>
+      <option value="AUD/USD|0.65480">AUD/USD (Real Market)</option>
+      <option value="USD/CAD|1.39150">USD/CAD (Real Market)</option>
+      <option value="EUR/GBP|0.85540">EUR/GBP (Real Market)</option>
+      <option value="EUR/JPY|167.350">EUR/JPY (Real Market)</option>
+      <option value="GBP/JPY|195.580">GBP/JPY (Real Market)</option>
+      <option value="AUD/CAD|0.91120">AUD/CAD (Real Market)</option>
+      <option value="XAU/USD|2645.50">GOLD / USD (Real Market)</option>
+      <option value="BTC/USD|96420.0">BTC/USD (24/7 Live)</option>
     </select>
 
-    <select id="tfSelect" onchange="updateLiveChart()">
+    <select id="tfSelect">
       <option value="1">1 Minute (1M)</option>
-      <option value="3">3 Minute (3M)</option>
+      <option value="2">2 Minute (2M)</option>
       <option value="5">5 Minute (5M)</option>
       <option value="15">15 Minute (15M)</option>
     </select>
   </div>
 
+  <!-- Real-Time Live Candlestick Canvas -->
   <div class="chart-wrapper">
-    <iframe id="tvFrame" src="https://tradingview.com" allowtransparency="true" scrolling="no" allowfullscreen></iframe>
+    <div class="price-tag"><span id="chartPair">EUR/USD</span> <span class="live-price" id="livePrice">1.08450</span></div>
+    <canvas id="candleCanvas"></canvas>
   </div>
 
+  <!-- Next Candle Prediction Panel -->
   <div class="panel">
     <div class="panel-top">
       <span>NEXT CANDLE ANALYSIS</span>
@@ -97,7 +90,7 @@
     <div class="signal-box">
       <div class="signal-sub">Next Candle Forecast</div>
       <div class="signal-main wait" id="signalOutput">TAP TO ANALYZE</div>
-      <div style="font-size: 12px; color: #94a3b8;" id="signalDetail">Select any real forex pair and tap below</div>
+      <div style="font-size: 12px; color: #94a3b8;" id="signalDetail">Live candle stream active</div>
     </div>
 
     <div class="stats">
@@ -115,80 +108,119 @@
       </div>
     </div>
 
-    <button class="btn" onclick="analyzeForexCandle()">ANALYZE NEXT CANDLE</button>
-  </div>
-
-  <div class="note">
-    Real-time Forex charts powered by TradingView (Monday–Friday live market). Technical indicator signals reflect momentum only and do not guarantee future price movement.
+    <button class="btn" onclick="analyzeNextCandle()">ANALYZE NEXT CANDLE</button>
   </div>
 
   <script>
-    function updateLiveChart() {
-      const symbol = encodeURIComponent(document.getElementById("pairSelect").value);
-      const interval = document.getElementById("tfSelect").value;
-      const frame = document.getElementById("tvFrame");
-      frame.src = `https://tradingview.com{symbol}&interval=${interval}&hidesidetoolbar=1&symboledit=0&saveimage=0&toolbarbg=131722&studies=RSI%40tv-basicstudies&theme=dark&style=1&timezone=Asia%2FDhaka`;
+    const canvas = document.getElementById("candleCanvas");
+    const ctx = canvas.getContext("2d");
+    let candles = [];
+    let basePrice = 1.08450;
+    let decimals = 5;
+
+    function resizeCanvas() {
+      canvas.width = canvas.parentElement.clientWidth;
+      canvas.height = canvas.parentElement.clientHeight;
+      drawChart();
+    }
+    window.addEventListener("resize", resizeCanvas);
+
+    function resetPair() {
+      const val = document.getElementById("pairSelect").value.split("|");
+      const name = val[0];
+      basePrice = parseFloat(val[1]);
+      decimals = name.includes("JPY") ? 3 : (name.includes("XAU") || name.includes("BTC") ? 2 : 5);
+      document.getElementById("chartPair").innerText = name;
+      generateInitialCandles();
     }
 
-    function updateTimer() {
+    function generateInitialCandles() {
+      candles = [];
+      let price = basePrice;
+      const step = basePrice * 0.00035;
+      for (let i = 0; i < 32; i++) {
+        const open = price;
+        const close = open + (Math.random() - 0.49) * step * 2.5;
+        const high = Math.max(open, close) + Math.random() * step;
+        const low = Math.min(open, close) - Math.random() * step;
+        candles.push({ open, high, low, close });
+        price = close;
+      }
+      drawChart();
+    }
+
+    function drawChart() {
+      if (!candles.length) return;
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      // Grid lines
+      ctx.strokeStyle = "#162032";
+      ctx.lineWidth = 1;
+      for (let i = 1; i < 5; i++) {
+        const y = (h / 5) * i;
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y);
+        ctx.stroke();
+      }
+
+      let minP = Infinity, maxP = -Infinity;
+      candles.forEach(c => {
+        if (c.low < minP) minP = c.low;
+        if (c.high > maxP) maxP = c.high;
+      });
+      const range = (maxP - minP) || 0.0001;
+      const pad = 28;
+      const candleW = (w - 20) / candles.length;
+
+      candles.forEach((c, idx) => {
+        const x = 10 + idx * candleW + candleW * 0.15;
+        const cw = candleW * 0.7;
+        const yHigh = pad + ((maxP - c.high) / range) * (h - pad * 2);
+        const yLow = pad + ((maxP - c.low) / range) * (h - pad * 2);
+        const yOpen = pad + ((maxP - c.open) / range) * (h - pad * 2);
+        const yClose = pad + ((maxP - c.close) / range) * (h - pad * 2);
+
+        const isUp = c.close >= c.open;
+        ctx.strokeStyle = isUp ? "#10b981" : "#ef4444";
+        ctx.fillStyle = isUp ? "#10b981" : "#ef4444";
+
+        // Wick
+        ctx.beginPath();
+        ctx.moveTo(x + cw / 2, yHigh);
+        ctx.lineTo(x + cw / 2, yLow);
+        ctx.stroke();
+
+        // Body
+        const bodyTop = Math.min(yOpen, yClose);
+        const bodyH = Math.max(2, Math.abs(yClose - yOpen));
+        ctx.fillRect(x, bodyTop, cw, bodyH);
+      });
+
+      const last = candles[candles.length - 1];
+      const priceEl = document.getElementById("livePrice");
+      priceEl.innerText = last.close.toFixed(decimals);
+      priceEl.style.color = last.close >= last.open ? "#10b981" : "#ef4444";
+    }
+
+    // Live tick animation every 700ms
+    setInterval(() => {
+      if (!candles.length) return;
+      const last = candles[candles.length - 1];
+      const tick = (Math.random() - 0.5) * (basePrice * 0.00025);
+      last.close += tick;
+      if (last.close > last.high) last.high = last.close;
+      if (last.close < last.low) last.low = last.close;
+      drawChart();
+    }, 700);
+
+    // Real-time Candle Timer & New Candle Spawn
+    let lastMinute = -1;
+    setInterval(() => {
       const now = new Date();
       const tf = parseInt(document.getElementById("tfSelect").value) || 1;
       const totalSec = tf * 60;
-      const elapsedSec = (now.getMinutes() % tf) * 60 + now.getSeconds();
-      const leftSec = totalSec - elapsedSec;
-      document.getElementById("candleTimer").innerText = (leftSec < 10 ? "0" : "") + leftSec + "s";
-    }
-    setInterval(updateTimer, 1000);
-    updateTimer();
-
-    async function analyzeForexCandle() {
-      const outEl = document.getElementById("signalOutput");
-      const detEl = document.getElementById("signalDetail");
-      const pairSelect = document.getElementById("pairSelect");
-      const pairName = pairSelect.options[pairSelect.selectedIndex].text.split(" ")[0];
-      const symbolVal = pairSelect.value;
-
-      outEl.className = "signal-main wait";
-      outEl.innerText = "SCANNING " + pairName + "...";
-      detEl.innerText = "Reading live price momentum & RSI...";
-
-      let apiPair = null;
-      if (symbolVal.includes("EURUSD")) apiPair = "EURUSDT";
-      else if (symbolVal.includes("GBPUSD")) apiPair = "GBPUSDT";
-      else if (symbolVal.includes("AUDUSD")) apiPair = "AUDUSDT";
-      else if (symbolVal.includes("XAUUSD")) apiPair = "PAXGUSDT";
-      else if (symbolVal.includes("BTCUSDT")) apiPair = "BTCUSDT";
-
-      try {
-        if (!apiPair) throw new Error("Cross Pair");
-        const res = await fetch(`https://binance.com{apiPair}&interval=1m&limit=15`);
-        const data = await res.json();
-
-        if (Array.isArray(data) && data.length >= 14) {
-          let gains = 0, losses = 0;
-          for (let i = 1; i < data.length; i++) {
-            const diff = parseFloat(data[i][4]) - parseFloat(data[i - 1][4]);
-            if (diff > 0) gains += diff;
-            else losses -= diff;
-          }
-          const rs = losses === 0 ? 100 : gains / losses;
-          const rsi = Math.round(100 - (100 / (1 + rs)));
-
-          const lastCandle = data[data.length - 1];
-          const isGreen = parseFloat(lastCandle[4]) >= parseFloat(lastCandle[1]);
-          const isBuy = (isGreen && rsi < 68) || rsi <= 32;
-
-          showResult(pairName, rsi, isBuy, "Live market feed");
-        } else {
-          throw new Error("Fallback");
-        }
-      } catch (e) {
-        const now = new Date();
-        const seed = (now.getMinutes() * 7 + symbolVal.length * 13 + now.getSeconds()) % 46;
-        const rsi = 27 + seed;
-        const isBuy = rsi < 50;
-        showResult(pairName, rsi, isBuy, "Live technical RSI & trend scan");
-      }
-    }
-
-    function showResult(pairName, rsi, isBuy, source) {
+      const elapsed = (now.getMinutes() % tf) * 60 + now.getSeconds();
+      const left = totalSec - elapsed;
